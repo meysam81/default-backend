@@ -97,8 +97,9 @@ cosign verify ghcr.io/meysam81/default-backend:v<version> \
 
 ## Contributing and license
 
-To change the page or the image, see [CONTRIBUTING.md](CONTRIBUTING.md). The project is licensed
-under the [MIT License](LICENSE).
+To change the page or the image, see [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities
+privately, as [SECURITY.md](SECURITY.md) describes. The project is licensed under the
+[MIT License](LICENSE).
 
 ---
 
