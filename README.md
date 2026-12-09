@@ -17,8 +17,8 @@
   <a href="#verify-the-image"><img alt="Image signed with cosign" src="https://img.shields.io/badge/signed-cosign-5b3cc4?logo=sigstore&logoColor=white&style=flat-square"></a>
 </p>
 
-A load balancer needs somewhere to send requests that match no rule. Left alone, that is usually a
-blank error page from the proxy. Point it at this image instead and visitors get a plain 404 page
+A load balancer needs somewhere to send requests that match no rule. Left alone, that is usually the
+proxy's own plain error page. Point it at this image instead and visitors get a plain 404 page
 with a dark mode and a layout that fits a phone. The page is one HTML file with no scripts and no
 external requests, and it uses the system font.
 
