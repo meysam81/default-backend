@@ -1,34 +1,30 @@
-# Default Backend
+<h1 align="center">Default Backend</h1>
 
-One-page HTML distroless docker container for default backend, useful as the default rule for any load balancer.
+<p align="center">
+  <strong>A one-page 404 site in a small container image, to be the default backend of a load balancer or Kubernetes ingress, so unknown hosts and paths get a clean "Page Not Found" instead of a bare error.</strong>
+</p>
 
-[![Docker Pulls](https://img.shields.io/docker/pulls/meysam81/default-backend)](https://hub.docker.com/r/meysam81/default-backend)
-[![Docker Image Size](https://img.shields.io/docker/image-size/meysam81/default-backend?label=docker%20image%20size)](https://hub.docker.com/r/meysam81/default-backend)
-[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen.svg)](https://developer.mend.io/github/meysam81/default-backend)
-[![Code Size](https://img.shields.io/github/languages/code-size/meysam81/default-backend)](https://github.com/meysam81/default-backend)
-[![Repo Size](https://img.shields.io/github/repo-size/meysam81/default-backend)](https://github.com/meysam81/default-backend)
-[![Language Count](https://img.shields.io/github/languages/count/meysam81/default-backend)](https://github.com/meysam81/default-backend)
+<p align="center">
+  <a href="https://github.com/meysam81/default-backend/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/meysam81/default-backend/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white&style=flat-square"></a>
+  <a href="https://github.com/meysam81/default-backend/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/meysam81/default-backend?label=release&logo=github&style=flat-square"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/meysam81/default-backend?style=flat-square"></a>
+  <a href="https://developer.mend.io/github/meysam81/default-backend"><img alt="Renovate" src="https://img.shields.io/badge/renovate-enabled-1f8b4c?logo=renovatebot&logoColor=white&style=flat-square"></a>
+  <br>
+  <a href="https://hub.docker.com/r/meysam81/default-backend"><img alt="Docker Hub pulls" src="https://img.shields.io/docker/pulls/meysam81/default-backend?logo=docker&logoColor=white&style=flat-square"></a>
+  <a href="https://hub.docker.com/r/meysam81/default-backend"><img alt="Docker image size" src="https://img.shields.io/docker/image-size/meysam81/default-backend/latest?logo=docker&logoColor=white&style=flat-square"></a>
+  <a href="https://static-web-server.net/"><img alt="Served by static-web-server" src="https://img.shields.io/badge/served%20by-static--web--server-2496ED?logo=docker&logoColor=white&style=flat-square"></a>
+  <a href="https://github.com/meysam81/default-backend/pkgs/container/default-backend"><img alt="linux/amd64 and linux/arm64" src="https://img.shields.io/badge/arch-amd64%20%7C%20arm64-2496ED?logo=linux&logoColor=white&style=flat-square"></a>
+  <a href="#verify-the-image"><img alt="Image signed with cosign" src="https://img.shields.io/badge/signed-cosign-5b3cc4?logo=sigstore&logoColor=white&style=flat-square"></a>
+</p>
 
-## Overview
+A load balancer needs somewhere to send requests that match no rule. Left alone, that is usually the
+proxy's own plain error page. Point it at this image instead and visitors get a plain 404 page
+with a dark mode and a layout that fits a phone. The page is one HTML file with no scripts and no
+external requests, and it uses the system font.
 
-A lightweight, security-focused 404 page served from a distroless container,
-perfect for use as a default backend in load balancers and Kubernetes ingress
-controllers.
+![The 404 page in dark mode](./docs/static/index.png)
 
-Features dark mode support and responsive design while maintaining minimal
-footprint.
-
-## Features
-
-- 🌓 Automatic dark/light mode based on system preferences
-- 📱 Fully responsive design
-- 🔒 Distroless container for minimal attack surface
-- 🚀 Extremely lightweight (~2MB image size)
-- 🎨 Clean, modern UI
-- ⚡ Zero dependencies
-- 🌐 System font stack for optimal performance
-
-## Quick Start
+## Quick start
 
 ```bash
 docker run -dp 8000:8000 --name default-backend \
@@ -37,9 +33,28 @@ docker run -dp 8000:8000 --name default-backend \
 
 Then visit http://localhost:8000
 
-## Usage with Load Balancers
+The image is also on Docker Hub as `meysam81/default-backend`, for `linux/amd64` and
+`linux/arm64`. It is about 4 MB to download. `:latest` is the newest CI build of `main`, not the
+newest release: pin `:v<version>` for a release.
+
+## What it answers
+
+| Request               | Answer                                         |
+| --------------------- | ---------------------------------------------- |
+| `/` and `/index.html` | `200` with the page                            |
+| any other path        | `404` with the same page                       |
+| `/health`             | `200`, for load balancer and Kubernetes probes |
+| a `POST`              | `405`                                          |
+
+The server is [static-web-server](https://static-web-server.net/) on port 8000, so its `SERVER_*`
+environment variables apply, for example `-e SERVER_PORT=9000`. The image has no shell. It sends no
+security headers.
+
+## Use it with a load balancer
 
 ### Nginx
+
+Send everything that no other `server` block claims to the container:
 
 ```nginx
 server {
@@ -54,44 +69,39 @@ server {
 
 ### Kubernetes Ingress
 
-There's an officially supported Kustomization stack at the following URL:
+Run the image as a Deployment behind a Service, then name that Service as the default backend of an
+Ingress. `spec.defaultBackend` is part of the Kubernetes Ingress API:
 
-<https://github.com/meysam81/kustomizations/tree/main/default-backend>
-
-## Security
-
-- Built on Google's distroless container
-- No shell access
-- Minimal base image
-- No external dependencies
-- Regular security updates
-
-## Development
-
-To modify the page:
-
-1. Edit the `public/index.html` file
-2. Build the container:
-
-```bash
-docker build -t default-backend .
+```yaml
+spec:
+  defaultBackend:
+    service:
+      name: default-backend
+      port:
+        number: 8000
 ```
 
-## License
+ingress-nginx takes the same Service through its controller flag
+`--default-backend-service=<namespace>/default-backend`. A ready-made Kustomization is in
+[meysam81/kustomizations](https://github.com/meysam81/kustomizations/tree/main/default-backend).
 
-Apache 2.0, see [LICENSE](LICENSE).
+## Verify the image
 
-## Contributing
+Images are signed with cosign through GitHub Actions:
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+```bash
+cosign verify ghcr.io/meysam81/default-backend:v<version> \
+  --certificate-identity-regexp "https://github\.com/meysam81/.+" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+```
 
-## Support
+## Contributing and license
 
-- 🐛 [Report a bug](https://github.com/meysam81/default-backend/issues)
-- 💡 [Request a feature](https://github.com/meysam81/default-backend/issues)
+To change the page or the image, see [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities
+privately, as [SECURITY.md](SECURITY.md) describes. The project is licensed under the
+[MIT License](LICENSE).
 
-## Visual
+---
 
-The page looks like below:
-
-![Index Page!](./docs/static/index.png)
+If a stray request got a clean 404 page from this image, a
+[star](https://github.com/meysam81/default-backend) helps other people find it.
